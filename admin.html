@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Edit Social Link</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #07111f;
+      --card: #0d1a2b;
+      --white: #ffffff;
+      --accent: #00d4ff;
+      --muted: #8a98a8;
+      --error: #ff6b6b;
+      --success: #4cd989;
+    }
+
+    body {
+      background-color: var(--bg);
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid rgba(0, 212, 255, 0.15);
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+    }
+
+    .card h1 {
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .card h1 span {
+      color: var(--accent);
+    }
+
+    .card p.hint {
+      font-family: "Quicksand", sans-serif;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      border-radius: 10px;
+      color: var(--white);
+      font-family: "Quicksand", sans-serif;
+      font-size: 1rem;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    button {
+      width: 100%;
+      background-color: var(--accent);
+      color: #07111f;
+      border: none;
+      border-radius: 10px;
+      font-family: "Poppins", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 15px;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+
+    .msg {
+      font-family: "Quicksand", sans-serif;
+      font-size: 0.95rem;
+      margin-top: 18px;
+      min-height: 1.3em;
+    }
+
+    .msg.error {
+      color: var(--error);
+    }
+
+    .msg.success {
+      color: var(--success);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .current-link {
+      font-family: "Quicksand", sans-serif;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 22px;
+      word-break: break-all;
+    }
+
+    .current-link a {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Step 1: enter the edit code -->
+    <section id="codeStep">
+      <h1>Admin <span>Access</span></h1>
+      <p class="hint">Enter your edit code to update the social link</p>
+
+      <div class="field">
+        <label for="codeInput">Edit Code</label>
+        <input id="codeInput" type="password" placeholder="Enter code" autocomplete="off" />
+      </div>
+
+      <button id="unlockBtn">Unlock</button>
+      <p id="codeMsg" class="msg"></p>
+    </section>
+
+    <!-- Step 2: edit the social link -->
+    <section id="editStep" class="hidden">
+      <h1>Edit <span>Social Link</span></h1>
+      <p class="hint">This link is used by the CTA button on the landing page</p>
+
+      <p class="current-link">
+        Current: <a id="currentLink" href="#" target="_blank" rel="noopener">-</a>
+      </p>
+
+      <div class="field">
+        <label for="linkInput">Social Link</label>
+        <input id="linkInput" type="url" placeholder="https://..." autocomplete="off" />
+      </div>
+
+      <button id="saveBtn">Save Link</button>
+      <p id="editMsg" class="msg"></p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrnmtx0LkfMKytzTKQZwXCg1JKZXiJmtU",
+      authDomain: "glamour-28049.firebaseapp.com",
+      projectId: "glamour-28049",
+      storageBucket: "glamour-28049.firebasestorage.app",
+      messagingSenderId: "22177815395",
+      appId: "1:22177815395:web:2ca7caa2b1626299675156",
+    };
+
+    const COLLECTION_NAME = "account";
+    const DOCUMENT_NAME = "landing-prime1";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const linkDoc = doc(db, COLLECTION_NAME, DOCUMENT_NAME);
+
+    const codeStep = document.getElementById("codeStep");
+    const editStep = document.getElementById("editStep");
+    const codeInput = document.getElementById("codeInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const codeMsg = document.getElementById("codeMsg");
+    const linkInput = document.getElementById("linkInput");
+    const currentLink = document.getElementById("currentLink");
+    const saveBtn = document.getElementById("saveBtn");
+    const editMsg = document.getElementById("editMsg");
+
+    async function unlock() {
+      const code = codeInput.value.trim();
+      if (!code) {
+        codeMsg.textContent = "Please enter a code";
+        codeMsg.className = "msg error";
+        return;
+      }
+
+      unlockBtn.disabled = true;
+      codeMsg.textContent = "Checking...";
+      codeMsg.className = "msg";
+
+      try {
+        const snap = await getDoc(linkDoc);
+        if (!snap.exists() || snap.data().editCode !== code) {
+          codeMsg.textContent = "Invalid code";
+          codeMsg.className = "msg error";
+          return;
+        }
+
+        const link = snap.data().link || "";
+        linkInput.value = link;
+        currentLink.textContent = link || "not set";
+        currentLink.href = link || "#";
+
+        codeStep.classList.add("hidden");
+        editStep.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        codeMsg.textContent = "Something went wrong. Try again.";
+        codeMsg.className = "msg error";
+      } finally {
+        unlockBtn.disabled = false;
+      }
+    }
+
+    async function saveLink() {
+      const link = linkInput.value.trim();
+      if (!/^https?:\/\/.+/.test(link)) {
+        editMsg.textContent = "Enter a valid link starting with http:// or https://";
+        editMsg.className = "msg error";
+        return;
+      }
+
+      saveBtn.disabled = true;
+      editMsg.textContent = "Saving...";
+      editMsg.className = "msg";
+
+      try {
+        await setDoc(linkDoc, { link }, { merge: true });
+        currentLink.textContent = link;
+        currentLink.href = link;
+        editMsg.textContent = "Link saved successfully";
+        editMsg.className = "msg success";
+      } catch (err) {
+        console.error(err);
+        editMsg.textContent = "Failed to save. Try again.";
+        editMsg.className = "msg error";
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    codeInput.addEventListener("keydown", (e) => e.key === "Enter" && unlock());
+    saveBtn.addEventListener("click", saveLink);
+    linkInput.addEventListener("keydown", (e) => e.key === "Enter" && saveLink());
+  </script>
+</body>
+</html>

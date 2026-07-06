@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn How to Earn From This Shared Opportunity Tonight</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #07111f;
+      --white: #ffffff;
+      --accent: #00d4ff;
+      --muted: #8a98a8;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 1200px;
+      text-align: center;
+      /* the content block sits slightly above true center, like the screenshot */
+      margin-top: -4vh;
+    }
+
+    .hero h1 {
+      color: var(--white);
+      font-weight: 800;
+      font-size: clamp(1.9rem, 4.6vw, 4rem);
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero .subtitle {
+      font-family: "Quicksand", sans-serif;
+      color: var(--white);
+      font-weight: 500;
+      font-size: clamp(1rem, 1.7vw, 1.45rem);
+      margin-top: 26px;
+    }
+
+    .hero .subtitle strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #07111f;
+      font-family: "Poppins", sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+      text-transform: uppercase;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      padding: 18px 56px;
+      border-radius: 12px;
+      margin-top: 48px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .limited {
+      font-family: "Quicksand", sans-serif;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+      margin-top: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .cta-btn {
+        padding: 16px 32px;
+        width: 100%;
+        max-width: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <h1>Learn How to Earn From This Shared Opportunity <span>Tonight.</span></h1>
+
+    <p class="subtitle">
+      Join this <strong>Live Presentation</strong> and discover the simplest, unique
+      business model for 2026
+    </p>
+
+    <a id="ctaBtn" class="cta-btn" href="#" target="_blank" rel="noopener">
+      Click to Join the Training
+    </a>
+
+    <p class="limited">Limited Access - Join Now</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrnmtx0LkfMKytzTKQZwXCg1JKZXiJmtU",
+      authDomain: "glamour-28049.firebaseapp.com",
+      projectId: "glamour-28049",
+      storageBucket: "glamour-28049.firebasestorage.app",
+      messagingSenderId: "22177815395",
+      appId: "1:22177815395:web:2ca7caa2b1626299675156",
+    };
+
+    const COLLECTION_NAME = "account";
+    const DOCUMENT_NAME = "landing-prime1";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadSocialLink() {
+      try {
+        const snap = await getDoc(doc(db, COLLECTION_NAME, DOCUMENT_NAME));
+        if (snap.exists() && snap.data().link) {
+          document.getElementById("ctaBtn").href = snap.data().link;
+        }
+      } catch (err) {
+        console.error("Failed to load social link:", err);
+      }
+    }
+
+    loadSocialLink();
+  </script>
+</body>
+</html>
